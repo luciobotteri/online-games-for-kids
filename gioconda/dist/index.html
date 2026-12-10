@@ -1,0 +1,31 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff9ed"><title>Gioconda · Giochi per bambini</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="#" aria-label="Gioconda, tutti i giochi"><span class="flower" aria-hidden="true">✿</span> Gioconda</a><a class="back" href="#" hidden aria-label="Tutti i giochi" title="Tutti i giochi"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 11 10-8 10 8M5 10v11h5v-7h4v7h5V10"/></svg></a></header>
+<main id="home"><div class="intro"><h1>Scegli un gioco<span>.</span></h1><p>Esplora, colora, conta e trova le coppie.</p></div><div class="shelf">
+<a class="card geo" href="#atlante"><div class="art"><img src="globo.svg" alt=""></div><div class="details"><small>Geografia</small><h2>Atlante</h2><p>Trova il posto giusto sulla mappa.</p><span class="play">▶　Gioca</span></div></a>
+<a class="card paint" href="#colorama"><div class="art"><img src="colori.svg" alt=""></div><div class="details"><small>Creatività</small><h2>Colorama</h2><p>Scegli un disegno e dagli colore.</p><span class="play">▶　Gioca</span></div></a>
+<a class="card math" href="#frutteto"><div class="art"><img src="mele.svg" alt=""></div><div class="details"><small>Matematica</small><h2>Il frutteto</h2><p>Aggiungi, raccogli e conta le mele.</p><span class="play">▶　Gioca</span></div></a>
+<a class="card memory" href="#coppie"><div class="art"><span class="twins" aria-hidden="true"><i><img alt="" src="figure/1-00.png"><span class="fox-emoji">🦊</span></i><i><img alt="" src="figure/1-00.png"><span class="fox-emoji">🦊</span></i></span></div><div class="details"><small>Memoria</small><h2>Trova le coppie</h2><p>Gira due carte e cerca le figure uguali.</p><span class="play">▶　Gioca</span></div></a>
+<a class="card moda" href="#personaggi"><div class="art"><img alt="" src="moda.svg"></div><div class="details"><small>Personaggi</small><h2>Crazy Cosplay</h2><p>Gira il pupazzo e combina i costumi.</p><span class="play">▶　Gioca</span></div></a>
+<a class="card magic" href="#magie"><div class="art magic-art" aria-hidden="true"><span>✦</span><strong>🎩</strong><span>✧</span></div><div class="details"><small>Magia</small><h2>Magie Impossibili</h2><p>Un tocco, una sorpresa.</p><span class="play">▶　Gioca</span></div></a>
+<a class="card winter" href="#natale"><div class="art"><img src="natale-sfondi/copertina.jpg" alt=""></div><div class="details"><small>Natale</small><h2>Albero di Natale</h2><p>Decora il tuo albero.</p><span class="play">▶　Gioca</span></div></a>
+<a class="card maze-card" href="#labirinti"><div class="art maze-art" aria-hidden="true"><div class="maze-cover"><span>⌂</span><img src="figure/2-00.png" alt=""></div></div><div class="details"><small>Esplorazione</small><h2>Labirinti in viaggio</h2><p>Schiva i nemici e raggiungi la meta.</p><span class="play">▶　Gioca</span></div></a>
+</div></main><section id="game" hidden></section><script>
+const games={atlante:'Atlante',colorama:'Colorama',frutteto:'Il frutteto',coppie:'Trova le coppie',personaggi:'Crazy Cosplay',magie:'Magie Impossibili',natale:'Albero di Natale',labirinti:'Labirinti in viaggio'};
+let currentCostume=null;
+window.addEventListener('message',event=>{
+  const frame=document.querySelector('#game iframe');
+  if(location.hash==='#personaggi'&&frame&&event.source===frame.contentWindow&&event.data?.type==='gioconda:costume'){
+    currentCostume=event.data.costume;
+  }
+});
+function route(){try{document.body.classList.toggle('emoji-mode',localStorage.getItem('gioconda.useEmoji')==='true')}catch{}const id=location.hash.slice(1),active=Object.hasOwn(games,id);const panel=document.querySelector('#game');panel.replaceChildren();panel.hidden=!active;document.querySelector('#home').hidden=active;document.querySelector('.back').hidden=!active;document.body.classList.toggle('playing',active);document.title=active?games[id]+' · Gioconda':'Gioconda · Giochi per bambini';if(active){const frame=document.createElement('iframe');frame.title=games[id];frame.src=id+'.html';frame.allow='fullscreen';if(id==='magie'||id==='personaggi')frame.addEventListener('load',()=>{
+  if(!frame.isConnected)return;
+  if(currentCostume)frame.contentWindow.postMessage({type:'gioconda:costume',costume:currentCostume},'*');
+  if(id==='magie')frame.focus({preventScroll:true});
+},{once:true});panel.append(frame)}window.scrollTo(0,0)}onhashchange=route;route();
+document.addEventListener('keydown',event=>{
+  if(location.hash!=='#magie'||(event.code!=='Space'&&event.key!==' '))return;
+  event.preventDefault();
+  if(!event.repeat)document.querySelector('#game iframe')?.contentWindow.postMessage('gioconda:cast-magic','*');
+});
+</script></body></html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labirinti in viaggio</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#f7ecd9;color:#27372e}
+main{max-width:1130px;padding:clamp(10px,2.4vw,27px) clamp(10px,3vw,34px) 25px}
+h1{font-size:clamp(1.85rem,5vw,3.8rem);margin-bottom:13px}
+h2{font-size:clamp(1.18rem,2.4vw,1.58rem);letter-spacing:-.03em}
+button{color:inherit;background:#fff9e9;border:2px solid #293d37;border-radius:12px;min-height:44px;font:inherit;font-weight:750;font-size:.92rem;line-height:1.1;cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:3px solid #235cc9;outline-offset:3px}
+button[aria-pressed=true]{border-color:#293d37;box-shadow:0 3px #293d37;background:#f9d991}
+.setup{display:grid;grid-template-columns:1.04fr 1fr;gap:12px;align-items:start}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.world{padding:7px;min-width:0;background:var(--world)}
+.world img{display:block;width:100%;height:68px;object-fit:contain;filter:drop-shadow(0 5px 3px #283a4540)}
+.box{padding:12px;border:2px solid #293d37;border-radius:19px;background:#fff6e6}
+.box h2:not(:first-child){margin-top:15px}
+.pilots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+.pilots img{display:block;width:100%;height:49px;object-fit:contain}
+.pilots button{padding:5px 1px;font-size:.81rem}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.levels button,.run,.toolbar button,.results button{padding:6px 12px;font-weight:800}
+.run{width:100%;border:2px solid #293d37;background:#293d37;color:#fff4d8}
+.toolbar{display:flex;gap:7px;align-items:center;margin-bottom:8px}
+.toolbar button:first-child{margin-right:auto}
+#hearts{font-size:1.35rem;letter-spacing:.11em;color:#a52e45;white-space:nowrap;margin-left:6px}
+#worldLabel{font-weight:750;color:#35473c}
+.track-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(152px,19vw,215px);gap:12px;align-items:center}
+.board{position:relative;min-width:0;isolation:isolate;border:2px solid #293d37;border-radius:17px;overflow:hidden;background:#264b42;box-shadow:0 4px #293d37}
+.board canvas{display:block;width:100%;height:auto;aspect-ratio:13 / 9;touch-action:manipulation}
+.controls{background:#fae3aa;border:2px solid #293d37;padding:10px;border-radius:17px;align-self:start;text-align:center}
+.controls p{font-size:.86rem;font-weight:700;margin-bottom:7px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(44px,1fr));gap:4px;max-width:169px;margin:auto}
+.pad button{font-size:1.22rem;touch-action:none;user-select:none;-webkit-user-select:none;min-width:0;min-height:47px;font-weight:bold;box-shadow:0 2px #293d37}
+.pad button[data-d="up"]{grid-column:2;grid-row:1}
+.pad button[data-d="left"]{grid-column:1;grid-row:2}.pad button[data-d="down"]{grid-column:2;grid-row:2}.pad button[data-d="right"]{grid-column:3;grid-row:2}
+.pad button[data-active]{transform:translateY(2px);box-shadow:none;background:#d8aa55}
+.results{position:absolute;inset:0;display:grid;place-items:center;padding:8px;background:#24372eb0}
+.results[data-won=true]{align-items:end;background:linear-gradient(transparent 55%,#26372b40)}
+.results div{padding:11px 16px;background:#fff4d8;border:2px solid #293d37;border-radius:17px;text-align:center}
+.results p{margin:5px 0;font-size:.9rem}
+.status{min-height:1.5em;margin-top:8px;font-weight:740;font-size:.92rem}
+[hidden]{display:none!important}
+@media(max-width:620px){
+ .setup{grid-template-columns:1fr;gap:8px}.worlds{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.world{padding:3px;font-size:.76rem}.world img{height:42px}
+ .track-layout{grid-template-columns:1fr;gap:9px}.controls{padding:6px}.controls p{display:none}.pad{max-width:180px;grid-template-rows:repeat(2,minmax(43px,1fr))}
+ #worldLabel{font-size:.8rem}#hearts{font-size:1.12rem}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .track-layout{grid-template-columns:minmax(0,1fr) 155px}.board{max-width:min(100%,calc(78vh * 1.55));margin:auto;width:100%}.controls p{display:none}main{padding-top:8px}h1{margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Labirinti in viaggio</h1>
+<section class="setup" id="setup">
+ <div class="box"><h2>Scegli il mondo</h2><div class="worlds" id="worlds"></div></div>
+ <div class="box"><h2>Scegli chi guidare</h2><div class="pilots" id="pilots"></div>
+ <h2>Percorso</h2><div class="levels" id="levels"></div>
+ <button type="button" class="run" id="start">Parti!</button></div>
+</section>
+<section id="gameplay" hidden>
+ <div class="toolbar"><button type="button" id="backSetup">‹ Scegli mondo</button><span id="worldLabel"></span><span id="hearts"></span></div>
+ <div class="track-layout">
+  <div class="board"><canvas id="maze" tabindex="0" aria-label="Labirinto. Usa le frecce della tastiera o la pulsantiera per raggiungere la casetta."></canvas>
+  <div class="results" id="results" hidden><div><h2 id="resultTitle"></h2><p id="resultText"></p><button type="button" id="playAgain"></button></div></div></div>
+  <div class="controls"><p>Guida con le frecce</p><div class="pad" aria-label="Pulsantiera di guida" id="pad">
+   <button type="button" data-d="up" aria-label="Su">↑</button><button type="button" data-d="left" aria-label="Sinistra">←</button><button type="button" data-d="down" aria-label="Giù">↓</button><button type="button" data-d="right" aria-label="Destra">→</button>
+  </div></div>
+ </div>
+ <p class="status" id="status" role="status"></p>
+</section>
+</main>
+<script src="labirinti-arte.js"></script>
+<script src="labirinti.js"></script>
+</body>
+</html>

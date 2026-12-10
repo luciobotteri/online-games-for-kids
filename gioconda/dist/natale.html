@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Albero di Natale</title>
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6eee0;color:#293d35;font-family:ui-rounded,"Avenir Next",system-ui,sans-serif}
+.workshop{max-width:1280px;margin:auto;padding:16px clamp(8px,2.4vw,25px) 25px}
+.workshop header{height:auto;min-height:0;padding:0 0 12px;border:0;background:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:clamp(1.7rem,4vw,3rem);margin:0;letter-spacing:-.045em}
+.progress{display:flex;gap:8px;align-items:center;margin:0 0 10px;padding:0;list-style:none;font-size:.81rem;font-weight:750;color:#5a6458}
+.progress li{padding:4px 10px;border-radius:20px;background:#eee3cc}
+.progress [aria-current=step]{background:#325344;color:white}
+.tree-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.tree-picker button{font-size:.72rem;line-height:1.10;padding:4px 2px;min-height:60px;overflow-wrap:anywhere}
+.tree-picker img{display:block;width:40px;height:40px;object-fit:contain;margin:0 auto 2px}
+.tree-settings{display:flex;justify-content:space-between;align-items:end;gap:7px;flex-wrap:wrap;font-size:.86rem;font-weight:700}
+.tree-settings input{display:block;width:38px;height:34px;padding:2px;border:1px solid #718576;border-radius:8px;background:#fff9eb}
+.tree-colors{display:flex;align-items:center;gap:4px;margin-top:3px}
+.tree-colors button{width:26px;height:30px;min-height:0;border:1px solid #718576;background:var(--swatch);padding:0}
+.tree-colors button[aria-pressed=true]{background:var(--swatch);outline:2px solid #325344;outline-offset:1px}
+.tree-colors label{font-size:.77rem}
+.tree-sizes{display:flex;gap:4px;margin-top:3px}
+.tree-sizes button,.wizard-buttons button{padding:5px 8px}
+.wizard-buttons{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.wizard-buttons .next{background:#355d4d;color:#fff4db;border-color:#264c3c;font-weight:750}
+.wizard-buttons .next:hover{background:#274e40}
+.wizard-caption{margin:0 0 7px;font-size:.82rem}
+#pickedCount{font-size:.82rem;font-weight:700}
+button[hidden],div[hidden],section[hidden]{display:none!important}
+.board{display:grid;grid-template-columns: minmax(0,1.56fr) minmax(320px,1fr);gap:14px;align-items:start}
+.stage{position:sticky;top:8px;border-radius:22px;border:2px solid #293d35;overflow:hidden;background:#1f3347;isolation:isolate;box-shadow:0 4px #293d35}
+canvas{width:100%;height:auto;aspect-ratio:1;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.board[data-step='0'] canvas,.board[data-step='1'] canvas{cursor:default}
+.tools{display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{padding:10px;background:#fff9eb;border:2px solid #31453a;border-radius:17px}
+.panel h2{font-size:1.04rem;letter-spacing:-.015em;margin:0 0 8px}
+button,input,select{font:inherit;color:inherit}
+button,select{background:#fffaf0;border:1.5px solid #718576;border-radius:9px;min-height:38px;cursor:pointer}
+button:hover{background:#f4dfb4}
+button[aria-pressed=true]{background:#325344;color:white;border-color:#325344}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #d88c27;outline-offset:2px}
+.music{padding:5px 10px;flex-shrink:0}.music[aria-pressed=false]{background:#fffaf0;color:#4f5547}
+.scene-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.scene-options label,.props label{font-size:.84rem;font-weight:700;min-width:0}
+.scene-options select,.props input[type=range]{display:block;width:100%;margin-top:3px;padding:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tabs button{padding:4px 8px;font-size:.81rem;min-height:34px}
+.catalogue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;max-height:227px;overflow:auto;padding:3px}
+.catalogue button{min-width:0;min-height:63px;font-size:.72rem;line-height:1.12;padding:3px 1px;overflow-wrap:anywhere}
+.catalogue img{display:block;width:32px;height:32px;object-fit:contain;margin:0 auto 2px}
+.props{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.props input[type=color]{display:block;width:100%;height:34px;padding:2px;margin-top:3px;border:1px solid #718576;border-radius:8px;background:#fffaf0}
+.props input[type=range]{height:29px;accent-color:#326351;padding:0}
+.commands{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.commands button{font-size:.78rem;padding:3px 7px}
+#editing{display:flex;justify-content:space-between;gap:6px;align-items:center}
+#objects{font-size:.76rem;max-width:55%;min-height:30px}
+#help{margin:8px 0 0;font-size:.8rem}
+.small-actions{position:absolute;bottom:8px;right:8px;display:flex;gap:5px}
+.small-actions button{background:#fff6e2;padding:4px 8px;font-size:.78rem}
+button:disabled{opacity:.55;cursor:default}
+@media(max-width:740px){.board{grid-template-columns:1fr;gap:9px}.stage{z-index:2;top:0;width:min(100%,55dvh);margin:auto}.tools{gap:7px}.workshop header{padding-bottom:7px}.catalogue{max-height:170px}.props{gap:4px}.panel{padding:7px}}
+@media(max-width:740px) and (max-height:480px){.stage{position:relative;width:min(100%,340px)}}
+</style>
+</head>
+<body>
+<main class="workshop">
+<header><h1>Albero di Natale</h1><button type="button" class="music" id="music" aria-pressed="true" aria-label="Musica natalizia">♫ Musica</button></header>
+<ol class="progress" aria-label="Passaggi"><li id="step0">1 · Albero</li><li id="step1">2 · Addobbi</li><li id="step2">3 · Rifinitura</li></ol>
+<div class="board" id="board" data-step="0">
+<section class="stage" aria-label="Scena da decorare">
+<canvas id="treeStage" width="700" height="700" tabindex="0" aria-label="Albero da decorare. Trascina gli oggetti o sposta la selezione con le frecce."></canvas>
+<div class="small-actions" id="stageActions" hidden><button type="button" id="undo">↶ Annulla</button><button type="button" id="save" hidden>↓ Foto</button></div>
+</section>
+<div class="tools">
+<section class="panel" id="treeWizard" aria-label="Scegli l’albero">
+<h2>Scegli cosa decorare</h2>
+<div class="tree-picker" id="treePicker"></div>
+<div class="tree-settings">
+<div>Grandezza<div class="tree-sizes" id="treeSizes" aria-label="Grandezza iniziale"></div></div>
+<div>Colore<div class="tree-colors"><div class="tree-colors" id="treeSwatches"></div><input type="color" id="treeColor" aria-label="Colore personalizzato dell’albero"></div></div>
+</div>
+<div class="wizard-buttons"><button type="button" id="resume" hidden>Riprendi l’albero</button><button type="button" class="next" id="toDecorations">Scegli gli addobbi</button></div>
+</section>
+<section class="panel scene-options" id="sceneSettings" aria-label="Ambientazione" hidden>
+<label>Albero<select id="treeType"></select></label>
+<label>Sfondo<select id="backdrop"></select></label>
+<label>Neve<select id="snow"><option value="0">Nessuna</option><option value="1">Leggera</option><option value="2">Fitta</option><option value="3">Tempesta</option></select></label>
+<label>Stelle e luci<select id="glow"><option value="0">Fisse</option><option value="1">Scintillanti</option></select></label>
+</section>
+<section class="panel" id="decorationPicker" hidden>
+<h2>Aggiungi</h2><p class="wizard-caption" id="decorationHint">Tocca un addobbo per metterlo nella scena.</p>
+<nav class="tabs" id="tabs" aria-label="Categorie"></nav><div class="catalogue" id="catalogue"></div>
+<div class="wizard-buttons" id="decorationNav"><button type="button" id="backTree">Indietro</button><span id="pickedCount" aria-live="polite"></span><button type="button" class="next" id="toRefine">Rifinisci</button></div>
+</section>
+<section class="panel" id="editor" hidden>
+<div id="editing"><h2 id="editorTitle">Albero</h2><select id="objects" aria-label="Oggetto da modificare"></select></div>
+<div class="props">
+<label>Colore<input type="color" id="color"></label>
+<label>Grandezza<input type="range" id="size" min="0.35" max="2.5" step="0.01"></label>
+<label>Destra / sinistra<input type="range" id="x" min="25" max="675" step="1"></label>
+<label>Su / giù<input type="range" id="y" min="30" max="665" step="1"></label>
+<label>Rotazione<input type="range" id="angle" min="-180" max="180" step="1"></label>
+</div>
+<div class="commands"><button type="button" id="duplicate">Duplica</button><button type="button" id="front">Davanti</button><button type="button" id="behind">Dietro</button><button type="button" id="remove">Togli</button></div>
+<div class="wizard-buttons"><button type="button" id="newTree">Nuovo albero</button></div>
+<p id="help" role="status">Scegli un addobbo e trascinalo dove vuoi.</p>
+</section>
+</div>
+</div>
+</main>
+<script src="natale-arte.js"></script>
+<script src="natale-musica.js"></script>
+<script src="natale.js"></script>
+</body>
+</html>

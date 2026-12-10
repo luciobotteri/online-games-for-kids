@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atlante 2.0 — Quiz geografico</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main id="atlas">
+<div class="at-top"><div class="at-brand">◎ atlante<span>.</span></div><div class="at-small">2.0</div></div>
+<div class="at-options" id="at-options" hidden>
+  <label for="at-area">Area <select id="at-area"></select></label>
+  <label><input id="at-keep" type="checkbox" checked> Mantieni in verde le risposte esatte</label>
+</div>
+<p id="at-open-help">Per giocare apri la pagina in un browser con JavaScript attivo. Su iPhone, apri in Safari l’indirizzo mostrato da Avvia-su-iPhone.command, incluso nei sorgenti.</p>
+<div id="at-game" hidden>
+<div class="at-small">Dove si trova</div>
+<div class="at-question" id="at-target" aria-live="polite"></div>
+<div class="at-stats"><div class="at-stat"><span class="at-small">Completati</span><span class="at-num" id="at-progress"></span></div><div class="at-stat"><span class="at-small">Punti</span><span class="at-num" id="at-score"></span></div></div>
+<p class="at-status" id="at-announcement" role="status"></p>
+<div class="at-frame" id="at-frame">
+<svg id="at-map" viewBox="0 0 1000 620" aria-label="Mappa muta" xmlns="http://www.w3.org/2000/svg"><g id="at-context" aria-hidden="true"></g><g id="at-regions"></g></svg>
+<div id="at-stars" aria-hidden="true"></div>
+<div class="at-zoom"><button id="at-plus" aria-label="Ingrandisci">+</button><button id="at-minus" aria-label="Riduci">−</button><button id="at-fit" aria-label="Mappa intera">⛶</button></div>
+</div>
+<div class="at-bottom"><span>Tocca l’area richiesta. Usa lo zoom per le aree più piccole.</span><button id="at-reset">Ricomincia</button></div>
+<div class="at-rules"><span>1° <b>+3 ★</b></span><span>2° <b>+2 ★</b></span><span>3° <b>+1 ★</b></span><span>3 errori <b>0</b></span></div>
+
+</div>
+<div id="at-end" class="at-end" hidden><div class="at-small" id="at-end-progress"></div><h2>Partita completata!</h2><div class="at-final" id="at-final"></div><p>Punti conquistati</p><button id="at-again">Nuova partita</button></div>
+<details class="at-info" id="at-area-info" hidden>
+  <summary>Quali aree sono incluse?</summary>
+  <p id="at-area-description"></p>
+  <p id="at-area-list"></p>
+  <p><a id="at-area-source"></a></p>
+</details>
+</main>
+<script src="datasets/usa.js"></script>
+<script src="datasets/europa.js"></script>
+<script src="datasets/altre-aree.js"></script>
+<script src="datasets/catalogo.js"></script>
+<script src="motore.js"></script>
+<script src="mappa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

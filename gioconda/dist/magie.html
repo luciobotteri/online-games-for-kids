@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magie Impossibili</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#211738;color:#fff4db;min-height:100vh;overflow:hidden}
+.magic-stage{height:100vh;height:100dvh;position:relative;display:grid;align-content:stretch;isolation:isolate;cursor:pointer;touch-action:manipulation;background:
+radial-gradient(ellipse at 29% 51%,#e0a16c30 0,transparent 60%),
+radial-gradient(ellipse at 77% 31%,#6b4ca158,transparent 49%),
+linear-gradient(#211b42 0%,#3e2a56 69%,#603f69 70%,#2c2145 100%)}
+.magic-stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:
+radial-gradient(circle,#fff7ce 1px,transparent 1.6px) 7px 10px/61px 77px,
+radial-gradient(circle,#ffd993 1px,transparent 1.6px) 21px 14px/87px 71px;
+opacity:.27;mask-image:linear-gradient(black,transparent 78%)}
+.magic-title{position:absolute;z-index:1;top:clamp(12px,3vw,34px);left:clamp(16px,5vw,58px);margin:0;pointer-events:none;font-size:clamp(1.7rem,5vw,3rem);letter-spacing:-.043em}
+#toyCanvas{display:block;width:100%;height:100%;min-height:0;position:relative}
+.magic-controls{position:absolute;z-index:1;inset:auto 0 clamp(12px,4vh,30px);display:flex;justify-content:center;pointer-events:none}
+#magicHint{pointer-events:auto;color:#352042;border:2px solid #fff3cc;border-radius:20px;padding:12px 19px;font:800 1rem system-ui;background:#f8cc79;box-shadow:0 4px #9f6471;cursor:pointer}
+#magicHint[hidden],#magicError[hidden]{display:none}
+#magicSound{position:absolute;z-index:2;top:clamp(10px,3vw,30px);right:clamp(12px,4vw,36px);width:44px;height:44px;border:1px solid #fff3cc80;border-radius:50%;background:#35244e;color:#fff4db;font-size:1.16rem;cursor:pointer}
+#magicSound[aria-pressed=true]{background:#241935}
+#magicError{position:absolute;inset:40% 10% auto;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<section class="magic-stage">
+<h1 class="magic-title">Magie Impossibili</h1>
+<button id="magicSound" type="button" aria-label="Silenzia gli effetti sonori" hidden>🔊</button>
+<canvas id="toyCanvas" aria-label="Palcoscenico 3D"></canvas>
+<div class="magic-controls"><button id="magicHint">✦ Fai una magia</button></div>
+<p id="magicStatus" class="sr" role="status"></p>
+<p id="magicError" hidden>Ricarica la pagina per riaprire il palcoscenico.</p>
+</section>
+<script src="magie-audio.js"></script>
+<script src="magie.js"></script>
+<script src="cosplay3d.js"></script>
+</body>
+</html>
