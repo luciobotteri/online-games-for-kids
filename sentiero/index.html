@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d31">
+  <title>Il sentiero delle lanterne</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="../Gioconda.html">Gioconda</a>
+      <p id="score" aria-label="Scintille raccolte"></p>
+      <button id="restart" type="button">Ricomincia</button>
+    </header>
+    <section class="stage" aria-label="Il sentiero delle lanterne">
+      <canvas id="world" width="960" height="480" aria-label="Livello 1, Il bosco oltre casa" aria-describedby="hint"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="panel">
+          <h1 id="title">Il sentiero delle lanterne</h1>
+          <p id="intro">Attraversa il bosco e accendi il faro delle lucciole.</p>
+          <button id="start" type="button">Gioca</button>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <p id="hint" role="status">Usa le frecce o i pulsanti per muoverti. Premi spazio per saltare.</p>
+      <div class="controls" aria-label="Comandi di gioco">
+        <button type="button" data-control="left" aria-label="Vai a sinistra">◀</button>
+        <button type="button" data-control="right" aria-label="Vai a destra">▶</button>
+        <button type="button" data-control="jump">Salta</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

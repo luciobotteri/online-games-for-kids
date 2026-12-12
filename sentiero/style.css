@@ -1,0 +1,30 @@
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #172d31; color: #fff3cf; font: 1rem system-ui, sans-serif }
+main { width: min(100%, 1100px, max(700px, calc((100dvh - 128px) * 2))); padding: 10px clamp(8px, 2vw, 22px) }
+header, footer, .controls { display: flex; align-items: center; gap: .65rem }
+header { justify-content: space-between; margin-bottom: 8px }
+header p { margin: 0; text-align: center; font-weight: 750 }
+a, button { font: inherit; font-weight: 750 }
+a { color: inherit; text-underline-offset: .2em }
+button { min-height: 44px; padding: .5em .9em; border: 2px solid #6b8c81; border-radius: 12px; background: #23464b; color: inherit; cursor: pointer }
+button:focus-visible, a:focus-visible { outline: 3px solid #ffce73; outline-offset: 3px }
+button:active, button.held { background: #ffe29a; color: #17333a }
+.stage { position: relative; overflow: hidden; border-radius: 18px; border: 2px solid #6b8c81; background: #b7e5cd }
+canvas { display: block; width: 100%; height: auto }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #12282e53; padding: 8px }
+.overlay[hidden] { display: none }
+.panel { background: #17383a; box-shadow: 0 6px #0f292b; text-align: center; padding: clamp(8px, 2.8vw, 28px); border: 2px solid #ffe29a; border-radius: 18px }
+h1 { margin: 0; font: bold clamp(1.25rem, 4vw, 3rem) Georgia, serif }
+.panel p { margin: .4em 0 .65em }
+#start { background: #ffce73; color: #183239; border-color: #ffeca9 }
+footer { justify-content: space-between; margin-top: 8px }
+footer p { margin: 0; line-height: 1.3 }
+.controls { flex: none; user-select: none }
+.controls button { min-width: 48px; touch-action: none }
+.controls button:last-child { margin-left: .35rem }
+@media (max-width: 620px) {
+  footer { flex-direction: column; align-items: stretch }
+  .controls button:last-child { margin-left: auto }
+  .controls button { min-height: 52px }
+  .panel p { font-size: .9rem }
+}
